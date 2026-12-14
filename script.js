@@ -292,7 +292,7 @@ form.addEventListener("submit", async (e) => {
     },
     "staff-login": {
       title: "Staff Portal Login",
-      sub: "Sign in with your individual staff email and password.",
+      sub: "Choose Admin, Chef Kitchen, or Delivery Rider and enter your PIN.",
       form: staffForm
     }
   };
@@ -388,34 +388,24 @@ form.addEventListener("submit", async (e) => {
     }
   });
 
-  staffForm.addEventListener("submit", async (e) => {
+  staffForm.addEventListener("submit", (e) => {
     e.preventDefault();
     const msgEl = document.getElementById("staffMsg");
-    const role = document.getElementById("staffRole").value;
-    const email = document.getElementById("staffEmailHome").value.trim();
-    const password = document.getElementById("staffPasswordHome").value;
-    if (!db) {
-      msgEl.textContent = "Authentication service is unavailable.";
+    const roleSelect = document.getElementById("staffRole");
+    const targetPage = roleSelect.value;
+    const expectedPin = roleSelect.selectedOptions[0].dataset.pin;
+    const enteredPin = document.getElementById("staffPin").value.trim();
+
+    if (enteredPin === expectedPin) {
+      const roleName = targetPage.replace(".html", "");
+      sessionStorage.setItem(`choke_auth_${roleName}`, "ok");
+      msgEl.textContent = "PIN verified! Opening portal...";
+      msgEl.className = "modal-msg ok";
+      window.location.href = targetPage;
+    } else {
+      msgEl.textContent = "Invalid PIN for that role.";
       msgEl.className = "modal-msg bad";
-      return;
     }
-    const { data, error } = await db.auth.signInWithPassword({ email, password });
-    if (error) {
-      msgEl.textContent = error.message;
-      msgEl.className = "modal-msg bad";
-      return;
-    }
-    const { data: profile, error: profileError } = await db.from("staff_profiles")
-      .select("role").eq("user_id", data.user.id).maybeSingle();
-    if (profileError || !profile || profile.role !== role) {
-      await db.auth.signOut();
-      msgEl.textContent = "This account is not assigned to the selected staff role.";
-      msgEl.className = "modal-msg bad";
-      return;
-    }
-    msgEl.textContent = "Signed in. Opening your dashboard...";
-    msgEl.className = "modal-msg ok";
-    window.location.href = role + ".html";
   });
 
   // 3D Spotlight Switcher
