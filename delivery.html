@@ -30,7 +30,7 @@
       </div>
       <div class="actions">
         <a class="btn btn-ghost" href="tel:${esc(o.phone)}">📞 Call ${esc(o.phone)}</a>
-        ${["confirmed","preparing","ready"].includes(o.status) ? `<button class="btn btn-blue" data-id="${o.id}" data-set-status="out_for_delivery">🛵 Picked Up / On Way</button>` : ""}
+        ${o.status === "ready" ? `<button class="btn btn-blue" data-id="${o.id}" data-set-status="out_for_delivery">🛵 Picked Up / On Way</button>` : ""}
         ${o.status === "out_for_delivery" ? `<button class="btn btn-green" data-id="${o.id}" data-set-status="delivered">✅ Mark Delivered</button>` : ""}
       </div>
     </article>`
