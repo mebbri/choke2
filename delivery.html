@@ -9,12 +9,13 @@
 </head>
 <body>
 <div class="pin-gate" id="pinGate">
-  <form class="pin-card" id="pinForm">
+  <form class="pin-card" id="staffLoginForm">
     <h2>Delivery Rider Login</h2>
-    <p style="color:var(--muted);font-size:.9rem">Enter Rider PIN (Default: <strong>3333</strong>)</p>
-    <input id="pinInput" type="password" inputmode="numeric" maxlength="6" placeholder="••••" required autofocus>
-    <small id="pinErr" style="color:#fca5a5"></small>
-    <button class="btn" type="submit">Open Delivery Queue</button>
+    <p style="color:var(--muted);font-size:.9rem">Sign in with your assigned delivery account.</p>
+    <input id="staffEmail" type="email" placeholder="Staff email" autocomplete="username" required>
+    <input id="staffPassword" type="password" placeholder="Password" autocomplete="current-password" required>
+    <small id="staffLoginError" style="color:#fca5a5" role="alert"></small>
+    <button class="btn" id="staffLoginButton" type="submit">Sign in</button>
   </form>
 </div>
 
