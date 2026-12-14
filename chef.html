@@ -22,7 +22,7 @@
         </div>
         <div class="items-box" style="font-size:1.05rem">${esc(o.items_notes || "No food items listed")}</div>
         <div class="actions">
-          ${["new","confirmed"].includes(o.status) ? `<button class="btn" data-id="${o.id}" data-set-status="preparing">🔥 Start Cooking</button>` : ""}
+          ${o.status === "confirmed" ? `<button class="btn" data-id="${o.id}" data-set-status="preparing">🔥 Start Cooking</button>` : ""}
           ${o.status === "preparing" ? `<button class="btn btn-green" data-id="${o.id}" data-set-status="ready">✅ Order Ready</button>` : ""}
           ${o.status === "ready" ? `<span style="color:#4ade80;font-weight:700">Waiting for Pickup / Rider</span>` : ""}
         </div>
