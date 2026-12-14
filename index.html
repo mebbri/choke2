@@ -78,19 +78,15 @@
     <!-- 3) Staff Login (Admin, Chef, Delivery) -->
     <form id="staffLoginForm" class="modal-form" hidden>
       <div class="field">
-        <label for="staffRole">Select Staff Role</label>
+        <label for="staffRole">Choose your staff portal</label>
         <select id="staffRole" required>
-          <option value="admin.html" data-pin="1111">Admin / Manager (PIN: 1111)</option>
-          <option value="chef.html" data-pin="2222">Chef / Kitchen Display (PIN: 2222)</option>
-          <option value="delivery.html" data-pin="3333">Delivery Rider (PIN: 3333)</option>
+          <option value="admin.html">Admin / Manager</option>
+          <option value="chef.html">Chef / Kitchen</option>
+          <option value="delivery.html">Delivery Rider</option>
         </select>
       </div>
-      <div class="field">
-        <label for="staffPin">Staff PIN</label>
-        <input id="staffPin" type="password" inputmode="numeric" maxlength="6" required placeholder="Enter PIN">
-      </div>
-      <button type="submit" class="btn full">Enter Staff Portal</button>
-      <p class="modal-msg" id="staffMsg"></p>
+      <button type="submit" class="btn full">Continue to Staff Sign In</button>
+      <p class="modal-msg" id="staffMsg">You will sign in securely on the selected staff portal.</p>
     </form>
   </div>
 </div>
