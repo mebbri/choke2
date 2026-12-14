@@ -88,21 +88,18 @@ async function initPortal({ role, filterOrders, renderTicket, updateStats }) {
     });
     if (error) {
       showError(error.message);
-    } else if (!(await verifyStaff())) {
+    } else if (!(authenticated = await verifyStaff())) {
       // verifyStaff displays the role/access error.
     } else {
       playAlertChime();
-      await loadOrders();
+      await startLiveUpdates();
     }
     loginButton.disabled = false;
     loginButton.textContent = "Sign in";
   });
 
-  const authenticated = await verifyStaff();
-  if (!authenticated) {
-    gate.hidden = false;
-    return;
-  }
+  let authenticated = await verifyStaff();
+  if (!authenticated) gate.hidden = false;
 
   let allOrders = [];
   const gridEl = document.getElementById("ordersGrid");
