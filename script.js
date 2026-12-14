@@ -390,21 +390,9 @@ form.addEventListener("submit", async (e) => {
 
   staffForm.addEventListener("submit", (e) => {
     e.preventDefault();
-    const msgEl = document.getElementById("staffMsg");
-    const roleSelect = document.getElementById("staffRole");
-    const targetPage = roleSelect.value;
-    const expectedPin = roleSelect.selectedOptions[0].dataset.pin;
-    const enteredPin = document.getElementById("staffPin").value.trim();
-
-    if (enteredPin === expectedPin) {
-      const roleName = targetPage.replace(".html", "");
-      sessionStorage.setItem(`choke_auth_${roleName}`, "ok");
-      msgEl.textContent = "PIN verified! Opening portal...";
-      msgEl.className = "modal-msg ok";
-      window.location.href = targetPage;
-    } else {
-      msgEl.textContent = "Invalid PIN for that role.";
-      msgEl.className = "modal-msg bad";
+    const destination = document.getElementById("staffRole").value;
+    if (["admin.html", "chef.html", "delivery.html"].includes(destination)) {
+      window.location.href = destination;
     }
   });
 
