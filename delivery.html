@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Delivery Rider Portal | Choke Burger &amp; Coffee</title>
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="staff.css">
+</head>
+<body>
+<div class="pin-gate" id="pinGate">
+  <form class="pin-card" id="pinForm">
+    <h2>Delivery Rider Login</h2>
+    <p style="color:var(--muted);font-size:.9rem">Enter Rider PIN (Default: <strong>3333</strong>)</p>
+    <input id="pinInput" type="password" inputmode="numeric" maxlength="6" placeholder="••••" required autofocus>
+    <small id="pinErr" style="color:#fca5a5"></small>
+    <button class="btn" type="submit">Open Delivery Queue</button>
+  </form>
+</div>
+
+<header class="topbar">
+  <div class="brand">
+    <h1>Choke Delivery</h1>
+    <span class="role-badge delivery">Rider Portal</span>
+    <span class="live-indicator"><span class="dot"></span> Live</span>
+  </div>
+  <nav class="nav-pills">
+    <a href="index.html">Customer Site</a>
+    <a href="admin.html">Admin</a>
+    <a href="chef.html">Chef Kitchen</a>
+    <a href="delivery.html" class="active">Delivery</a>
+  </nav>
+</header>
+
+<main class="wrap">
+  <section class="stats">
+    <div class="stat"><span>Ready for Pickup</span><strong id="stReady">0</strong></div>
+    <div class="stat"><span>On the Road</span><strong id="stRoad">0</strong></div>
+    <div class="stat"><span>Delivered</span><strong id="stDone">0</strong></div>
+  </section>
+
+  <div class="toolbar">
+    <div class="filters">
+      <select id="branchFilter">
+        <option value="all">All 4 Branches</option>
+        <option>Kazanchis</option>
+        <option>Lebu Varnero</option>
+        <option>Tulu Dimtu</option>
+        <option>Ayat Kebirdemena</option>
+      </select>
+      <select id="statusFilter">
+        <option value="active">Active Deliveries</option>
+        <option value="ready">Ready at Branch</option>
+        <option value="out_for_delivery">Out for Delivery</option>
+        <option value="delivered">Delivered History</option>
+      </select>
+    </div>
+    <button class="btn btn-ghost" id="refreshBtn" type="button">↻ Refresh</button>
+  </div>
+
+  <div class="orders-grid" id="ordersGrid"></div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="staff.js"></script>
+<script>
+initPortal({
+  role: "delivery",
+  filterOrders: (orders) => orders.filter(o => o.service_type === "Delivery"),
+  updateStats: (orders) => {
+    document.getElementById("stReady").textContent = orders.filter(o => o.status === "ready").length;
+    document.getElementById("stRoad").textContent = orders.filter(o => o.status === "out_for_delivery").length;
+    document.getElementById("stDone").textContent = orders.filter(o => o.status === "delivered").length;
+  },
+  renderTicket: (o, esc) => `
+    <article class="ticket ${o.status === "ready" ? "is-new" : ""}">
+      <div class="ticket-head">
+        <div>
+          <div class="ticket-title">${esc(o.customer_name)}</div>
+          <div class="ticket-sub">Pickup from: <strong>${esc(o.branch)}</strong></div>
+        </div>
+        <span class="pill st-${esc(o.status)}">${esc(o.status.replaceAll("_"," "))}</span>
+      </div>
+      <div class="meta-row" style="color:var(--text);font-size:.95rem">
+        📍 <strong>Drop-off:</strong> ${esc(o.delivery_address || "Call customer for location")}
+      </div>
+      <div class="items-box">${esc(o.items_notes || "Order details")}</div>
+      <div class="meta-row">
+        <span>💳 Collect via: <strong>${esc(o.payment_method)}</strong></span>
+        ${o.assigned_driver ? `<span>🛵 Rider: <strong>${esc(o.assigned_driver)}</strong></span>` : ""}
+      </div>
+      <div class="actions">
+        <a class="btn btn-ghost" href="tel:${esc(o.phone)}">📞 Call ${esc(o.phone)}</a>
+        ${["confirmed","preparing","ready"].includes(o.status) ? `<button class="btn btn-blue" data-id="${o.id}" data-set-status="out_for_delivery">🛵 Picked Up / On Way</button>` : ""}
+        ${o.status === "out_for_delivery" ? `<button class="btn btn-green" data-id="${o.id}" data-set-status="delivered">✅ Mark Delivered</button>` : ""}
+      </div>
+    </article>`
+});
+</script>
+</body>
+</html>

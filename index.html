@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Choke Burger &amp; Coffee (ጮቄ በርገር ና ቡና) | Welcome &amp; Portal</title>
+  <meta name="description" content="Juicy burgers, crispy wraps and fresh Ethiopian coffee in Addis Ababa. Four branches, Kazanchis open 24 hours.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Noto+Sans+Ethiopic:wght@400;700&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<!-- ===== NAVIGATION ===== -->
+<header class="nav" id="top">
+  <a class="logo" href="#home" aria-label="Choke Burger &amp; Coffee home">
+    <span class="logo-en">Choke Burger &amp; Coffee</span><span class="logo-am">ጮቄ በርገር ና ቡና</span>
+  </a>
+  <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="links"><span></span><span></span><span></span></button>
+  <nav class="links" id="links">
+    <a href="#home">Gateway</a>
+    <a href="#menu">Menu</a>
+    <a href="#branches">Branches</a>
+    <a href="#order">Order / Reserve</a>
+    <button type="button" class="auth-trigger" id="openAuthBtn">
+      <span id="authNavLabel">Register / Staff Login</span>
+    </button>
+    <a class="btn btn-sm" href="#order">Cart (<span id="navCartCount">0</span>)</a>
+  </nav>
+</header>
+
+<!-- ===== COMPACT REGISTER & STAFF LOGIN MODAL ===== -->
+<div class="auth-backdrop" id="authModal" hidden role="dialog" aria-modal="true" aria-labelledby="authTitle">
+  <div class="auth-card">
+    <button type="button" class="auth-close" id="closeAuthBtn" aria-label="Close portal dialog">✕</button>
+    <div class="auth-tabs" role="tablist">
+      <button type="button" class="auth-tab active" data-auth-mode="customer-register">Customer Register</button>
+      <button type="button" class="auth-tab" data-auth-mode="customer-login">Customer Login</button>
+      <button type="button" class="auth-tab" data-auth-mode="staff-login">Admin / Chef / Rider</button>
+    </div>
+
+    <h2 id="authTitle">Customer Register</h2>
+    <p class="auth-sub" id="authSub">Save your name, phone, and favorite branch for faster ordering.</p>
+
+    <!-- 1) Customer Register -->
+    <form id="customerRegisterForm" class="modal-form">
+      <div class="field">
+        <label for="regName">Full name</label>
+        <input id="regName" type="text" required minlength="2" placeholder="e.g. Mebrat Maru">
+      </div>
+      <div class="field">
+        <label for="regPhone">Phone number</label>
+        <input id="regPhone" type="tel" required placeholder="09 12 34 56 78">
+      </div>
+      <div class="field">
+        <label for="regBranch">Preferred branch</label>
+        <select id="regBranch">
+          <option>Kazanchis</option>
+          <option>Lebu Varnero</option>
+          <option>Tulu Dimtu</option>
+          <option>Ayat Kebirdemena</option>
+        </select>
+      </div>
+      <button type="submit" class="btn full">Create Customer Account</button>
+      <p class="modal-msg" id="regMsg"></p>
+    </form>
+
+    <!-- 2) Customer Login -->
+    <form id="customerLoginForm" class="modal-form" hidden>
+      <div class="field">
+        <label for="loginPhone">Registered phone number</label>
+        <input id="loginPhone" type="tel" required placeholder="09 12 34 56 78">
+      </div>
+      <button type="submit" class="btn full">Sign In as Customer</button>
+      <p class="modal-msg" id="loginMsg"></p>
+    </form>
+
+    <!-- 3) Staff Login (Admin, Chef, Delivery) -->
+    <form id="staffLoginForm" class="modal-form" hidden>
+      <div class="field">
+        <label for="staffRole">Select Staff Role</label>
+        <select id="staffRole" required>
+          <option value="admin.html" data-pin="1111">Admin / Manager (PIN: 1111)</option>
+          <option value="chef.html" data-pin="2222">Chef / Kitchen Display (PIN: 2222)</option>
+          <option value="delivery.html" data-pin="3333">Delivery Rider (PIN: 3333)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="staffPin">Staff PIN</label>
+        <input id="staffPin" type="password" inputmode="numeric" maxlength="6" required placeholder="Enter PIN">
+      </div>
+      <button type="submit" class="btn full">Enter Staff Portal</button>
+      <p class="modal-msg" id="staffMsg"></p>
+    </form>
+  </div>
+</div>
+
+<main>
+<!-- ===== INTERACTIVE GATEWAY HERO ===== -->
+<section class="hero" id="home">
+  <div class="hero-text reveal">
+    <p class="badge"><span class="live-dot"></span> Kazanchis open 24 hours · 4 Addis Ababa branches</p>
+    <h1>Juicy burgers.<br>Crispy wraps.<br>Fresh Ethiopian coffee.</h1>
+    <p class="sub">Welcome to Choke Burger &amp; Coffee. Register or log in for quick checkout, switch into a staff role, or jump straight into today's cravings.</p>
+
+    <!-- Compact Inline Register / Login Strip -->
+    <div class="mini-gateway" id="miniGateway">
+      <span id="guestStatusText">New or returning guest?</span>
+      <div class="mini-actions">
+        <button type="button" class="mini-btn" data-open-modal="customer-register">Register</button>
+        <button type="button" class="mini-btn ghost" data-open-modal="customer-login">Customer Login</button>
+        <button type="button" class="mini-btn ghost" data-open-modal="staff-login">Admin · Chef · Delivery</button>
+      </div>
+    </div>
+
+    <!-- Interactive Mood / Quick Jump Pills -->
+    <div class="vibe-bar" aria-label="Quick experience shortcuts">
+      <button type="button" class="vibe-chip active" data-vibe="all">🍔 Full Menu</button>
+      <button type="button" class="vibe-chip" data-vibe="burgers">🔥 Burger Craving</button>
+      <button type="button" class="vibe-chip" data-vibe="coffee">☕ Buna &amp; Coffee Break</button>
+      <button type="button" class="vibe-chip" data-vibe="24h">🌙 24/7 Kazanchis</button>
+    </div>
+
+    <div class="cta">
+      <a class="btn" href="#menu">Enter Café &amp; Menu</a>
+      <a class="btn btn-alt" href="#order">Quick Order / Reserve</a>
+    </div>
+  </div>
+
+  <!-- Interactive 3D Spotlight Switcher -->
+  <div class="hero-stage reveal">
+    <div class="hero-3d tilt-card" data-tilt-max="12">
+      <img class="hero-img" id="spotlightImg" alt="A stacked beef burger with melted cheese"
+           src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=1200&q=80">
+      <div class="float-chip top-chip" id="spotlightTop">🔥 Beef Choke Special · 450 ETB</div>
+      <div class="float-chip bottom-chip" id="spotlightBottom">☕ Fresh Buna &amp; Macchiato</div>
+    </div>
+    <div class="spotlight-switcher" aria-label="Switch 3D featured item">
+      <button type="button" class="spot-btn active" data-spot="burger">Special Burger</button>
+      <button type="button" class="spot-btn" data-spot="chicken">Crispy Chicken</button>
+      <button type="button" class="spot-btn" data-spot="coffee">Ethiopian Coffee</button>
+    </div>
+  </div>
+</section>
+
+<!-- ===== MENU ===== -->
+<section class="section" id="menu">
+  <div class="section-head reveal">
+    <div>
+      <h2>Menu</h2>
+      <p class="lead">Prices in ETB. Tap <strong>+ Add</strong> on any item to build your order automatically.</p>
+    </div>
+    <div class="live-clock" id="addisClock" aria-live="polite"></div>
+  </div>
+  <div class="tabs reveal" role="tablist" aria-label="Menu categories">
+    <button class="tab active" role="tab" aria-selected="true" data-cat="all">All</button>
+    <button class="tab" role="tab" aria-selected="false" data-cat="burgers">Burgers &amp; Specials</button>
+    <button class="tab" role="tab" aria-selected="false" data-cat="chicken">Chicken, Wraps &amp; Sides</button>
+    <button class="tab" role="tab" aria-selected="false" data-cat="coffee">Coffee &amp; Drinks</button>
+  </div>
+  <div class="grid" id="menuGrid" aria-live="polite"></div>
+</section>
+
+<!-- ===== BRANCHES ===== -->
+<section class="section alt" id="branches">
+  <h2 class="reveal">Four branches across Addis Ababa</h2>
+  <p class="lead reveal">Lively, casual and busy at lunch and coffee hours. Live status updates automatically on Addis Ababa time.</p>
+  <div class="grid branches">
+    <article class="branch featured reveal" data-hours="24">
+      <div class="branch-top">
+        <h3>Kazanchis</h3>
+        <span class="status-pill" data-branch-status>Checking...</span>
+      </div>
+      <p class="open">Open 24 hours</p>
+      <p>Tito St, near Jupiter Hotel / Bloom Tower. Late-night burgers and early-morning coffee.</p>
+      <p class="peak">Busiest: lunch and mid-afternoon coffee</p>
+    </article>
+    <article class="branch reveal" data-hours="7-22">
+      <div class="branch-top">
+        <h3>Lebu Varnero</h3>
+        <span class="status-pill" data-branch-status>Checking...</span>
+      </div>
+      <p class="open">Casual dining &amp; coffee (7:00 AM – 10:00 PM)</p>
+      <p>A relaxed spot for a sit-down burger and a macchiato.</p>
+      <p class="peak">Busiest: lunch and coffee hours</p>
+    </article>
+    <article class="branch reveal" data-hours="7-22">
+      <div class="branch-top">
+        <h3>Tulu Dimtu</h3>
+        <span class="status-pill" data-branch-status>Checking...</span>
+      </div>
+      <p class="open">Neighborhood branch (7:00 AM – 10:00 PM)</p>
+      <p>Your local burger and coffee stop, easy for quick pickups.</p>
+      <p class="peak">Busiest: lunch and after work</p>
+    </article>
+    <article class="branch reveal" data-hours="7-22">
+      <div class="branch-top">
+        <h3>Ayat Kebirdemena</h3>
+        <span class="status-pill" data-branch-status>Checking...</span>
+      </div>
+      <p class="open">Family &amp; group hangout (7:00 AM – 10:00 PM)</p>
+      <p>Room to gather with family and friends over burgers and coffee.</p>
+      <p class="peak">Busiest: weekend lunch</p>
+    </article>
+  </div>
+</section>
+
+<!-- ===== ORDER / RESERVE FORM ===== -->
+<section class="section" id="order">
+  <h2 class="reveal">Order or reserve a table</h2>
+  <p class="lead reveal">Review your selected menu items below, pick your branch, and send your request.</p>
+
+  <!-- Dynamic Order Summary Box -->
+  <div class="cart-box reveal" id="cartBox">
+    <div class="cart-header">
+      <strong>Your Selected Items</strong>
+      <button type="button" class="clear-btn" id="clearCartBtn" hidden>Clear all</button>
+    </div>
+    <ul class="cart-list" id="cartList">
+      <li class="cart-empty">No items added yet — tap <strong>+ Add</strong> on the menu above, or write a custom request below.</li>
+    </ul>
+    <div class="cart-total-row">
+      <span>Estimated Total</span>
+      <strong class="cart-total" id="cartTotal">0 ETB</strong>
+    </div>
+  </div>
+
+  <form id="orderForm" class="reveal" novalidate>
+    <div class="field"><label for="name">Your name</label><input id="name" name="name" type="text" autocomplete="name" required minlength="2" maxlength="100"><small class="err" id="err-name"></small></div>
+    <div class="field"><label for="phone">Phone number</label><input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="09 12 34 56 78" required><small class="err" id="err-phone"></small></div>
+    <div class="field"><label for="branch">Branch</label>
+      <select id="branch" name="branch" required>
+        <option value="">Choose a branch</option>
+        <option>Kazanchis</option>
+        <option>Lebu Varnero</option>
+        <option>Tulu Dimtu</option>
+        <option>Ayat Kebirdemena</option>
+      </select><small class="err" id="err-branch"></small></div>
+    <div class="field"><label for="service">Service type</label>
+      <select id="service" name="service" required>
+        <option value="">Choose a service</option>
+        <option>Pre-Order / Pickup</option>
+        <option>Delivery</option>
+        <option>Table Reservation</option>
+      </select><small class="err" id="err-service"></small></div>
+    <div class="field full" id="addressField" hidden>
+      <label for="deliveryAddress">Delivery address / landmark in Addis Ababa</label>
+      <input id="deliveryAddress" name="deliveryAddress" type="text" placeholder="e.g. Bole Medhanialem, Edna Mall area, Bldg 3">
+      <small class="err" id="err-address"></small>
+    </div>
+    <div class="field"><label for="when">Preferred date and time</label><input id="when" name="when" type="datetime-local" required><small class="err" id="err-when"></small></div>
+    <div class="field"><label for="payment">Preferred payment</label>
+      <select id="payment" name="payment" required>
+        <option value="">Choose a payment method</option>
+        <option>Telebirr</option>
+        <option>CBE</option>
+        <option>ETB Cash</option>
+      </select><small class="err" id="err-payment"></small></div>
+    <div class="field full"><label for="notes">Extra notes / table size (optional)</label><textarea id="notes" name="notes" rows="3" maxlength="500" placeholder="e.g. No onions on the burger, or table for 4 guests."></textarea></div>
+    <button class="btn full" id="submitBtn" type="submit">Send request</button>
+    <p class="status full" id="formStatus" role="status" aria-live="polite"></p>
+  </form>
+</section>
+
+<!-- ===== PAYMENTS ===== -->
+<section class="section alt" id="payments">
+  <h2 class="reveal">Payments &amp; good to know</h2>
+  <div class="grid pay">
+    <div class="pay-card reveal"><h3>Telebirr</h3><p>Scan or send at the counter.</p></div>
+    <div class="pay-card reveal"><h3>CBE</h3><p>Commercial Bank of Ethiopia transfers accepted.</p></div>
+    <div class="pay-card reveal"><h3>ETB Cash</h3><p>Pay in Ethiopian Birr at any branch.</p></div>
+  </div>
+  <ul class="tips reveal">
+    <li>Lunch (12:00 to 14:30) and coffee hours (15:00 to 17:30) are the busiest. Reserve or pre-order to skip the wait.</li>
+    <li>Seating is compact at select branches, so large groups should reserve a table.</li>
+    <li>Kazanchis is open 24 hours, the best bet for late nights and early mornings.</li>
+  </ul>
+</section>
+</main>
+
+<!-- Floating Quick-Cart Pill -->
+<a href="#order" class="floating-cart" id="floatingCart" aria-label="View order cart" hidden>
+  <span>🛒 <strong id="floatCount">0</strong> items</span>
+  <span class="float-sep">·</span>
+  <strong id="floatTotal">0 ETB</strong>
+</a>
+
+<!-- ===== FOOTER ===== -->
+<footer class="footer">
+  <div>
+    <strong>Choke Burger &amp; Coffee</strong> <span class="am">ጮቄ በርገር ና ቡና</span>
+    <p>Juicy burgers, crispy wraps and fresh Ethiopian coffee in Addis Ababa.</p>
+  </div>
+  <div><strong>Branches</strong>
+    <p>Kazanchis (24 hours), Tito St, near Jupiter Hotel / Bloom Tower<br>Lebu Varnero<br>Tulu Dimtu<br>Ayat Kebirdemena</p>
+  </div>
+  <div><strong>We accept</strong><p>Telebirr, CBE, ETB Cash</p>
+    <strong>Portals</strong><p><a href="#menu">Menu</a> · <a href="admin.html">Admin</a> · <a href="chef.html">Chef</a> · <a href="delivery.html">Delivery</a></p></div>
+  <p class="copy">© <span id="year">2026</span> Choke Burger &amp; Coffee. All rights reserved.</p>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="script.js"></script>
+</body>
+</html>
+</html>
