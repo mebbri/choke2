@@ -8,82 +8,16 @@
   <link rel="stylesheet" href="staff.css">
 </head>
 <body>
-<div class="pin-gate" id="pinGate">
-  <form class="pin-card" id="pinForm">
+<div class="pin-gate" id="staffLoginGate">
+  <form class="pin-card" id="staffLoginForm">
     <h2>Chef Kitchen Login</h2>
-    <p style="color:var(--muted);font-size:.9rem">Enter Kitchen PIN (Default: <strong>2222</strong>)</p>
-    <input id="pinInput" type="password" inputmode="numeric" maxlength="6" placeholder="••••" required autofocus>
-    <small id="pinErr" style="color:#fca5a5"></small>
-    <button class="btn" type="submit">Open Kitchen Screen</button>
+    <p style="color:var(--muted);font-size:.9rem">Sign in with your individual staff account.</p>
+    <input id="staffEmail" type="email" autocomplete="username" placeholder="Staff email" required>
+    <input id="staffPassword" type="password" autocomplete="current-password" placeholder="Password" required>
+    <small id="staffLoginError" style="color:#fca5a5"></small>
+    <button class="btn" type="submit">Sign in to Kitchen</button>
   </form>
 </div>
-
-<header class="topbar">
-  <div class="brand">
-    <h1>Choke Kitchen</h1>
-    <span class="role-badge chef">Chef Display</span>
-    <span class="live-indicator"><span class="dot"></span> Live</span>
-  </div>
-  <nav class="nav-pills">
-    <a href="index.html">Customer Site</a>
-    <a href="admin.html">Admin</a>
-    <a href="chef.html" class="active">Chef Kitchen</a>
-    <a href="delivery.html">Delivery</a>
-  </nav>
-</header>
-
-<main class="wrap">
-  <section class="stats">
-    <div class="stat"><span>Waiting to Cook</span><strong id="stQueued">0</strong></div>
-    <div class="stat"><span>On the Grill</span><strong id="stCooking">0</strong></div>
-    <div class="stat"><span>Ready at Counter</span><strong id="stReady">0</strong></div>
-  </section>
-
-  <div class="toolbar">
-    <div class="filters">
-      <select id="branchFilter">
-        <option value="all">All 4 Branches</option>
-        <option>Kazanchis</option>
-        <option>Lebu Varnero</option>
-        <option>Tulu Dimtu</option>
-        <option>Ayat Kebirdemena</option>
-      </select>
-      <select id="statusFilter">
-        <option value="active">Kitchen Queue</option>
-        <option value="confirmed">To Cook</option>
-        <option value="preparing">Cooking Now</option>
-        <option value="ready">Ready</option>
-      </select>
-    </div>
-    <button class="btn btn-ghost" id="refreshBtn" type="button">↻ Refresh</button>
-  </div>
-
-  <div class="orders-grid" id="ordersGrid"></div>
-</main>
-
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="staff.js"></script>
-<script>
-initPortal({
-  role: "chef",
-  filterOrders: (orders) => orders.filter(o =>
-    ["confirmed", "preparing", "ready"].includes(o.status) ||
-    (o.status === "new" && o.items_notes)
-  ),
-  updateStats: (orders) => {
-    document.getElementById("stQueued").textContent = orders.filter(o => ["new","confirmed"].includes(o.status)).length;
-    document.getElementById("stCooking").textContent = orders.filter(o => o.status === "preparing").length;
-    document.getElementById("stReady").textContent = orders.filter(o => o.status === "ready").length;
-  },
-  renderTicket: (o, esc) => {
-    const when = new Date(o.preferred_datetime).toLocaleTimeString("en-ET", { timeStyle: "short" });
-    return `
-      <article class="ticket ${o.status === "confirmed" || o.status === "new" ? "is-new" : ""}">
-        <div class="ticket-head">
-          <div>
-            <div class="ticket-title">${esc(o.branch)} · ${esc(o.service_type)}</div>
-            <div class="ticket-sub">For: ${esc(o.customer_name)} · Target: <strong>${when}</strong></div>
-          </div>
           <span class="pill st-${esc(o.status)}">${esc(o.status)}</span>
         </div>
         <div class="items-box" style="font-size:1.05rem">${esc(o.items_notes || "No food items listed")}</div>
