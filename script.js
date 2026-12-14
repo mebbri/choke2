@@ -1,7 +1,7 @@
 /* ===== Choke Burger & Coffee: Full Customer Script ===== */
 
 const SUPABASE_URL = "https://zecsskeneceksvkxtsxt.supabase.co";
-const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InplY3Nza2VuZWNla3N2a3h0c3h0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxOTQxODUsImV4cCI6MjExMjc3MDE4NX0.1BhhzotnfwH_B_MwWPHFIJTB3HO0W0aUc0q8IxRvmWM";
+const SUPABASE_ANON_KEY = "sb_publishable_HZ7-z8pUXjb0-0lg5_nZXg_aphnrAnw";
 
 const db = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 
