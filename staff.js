@@ -4,12 +4,6 @@ const SUPABASE_URL = "https://zecsskeneceksvkxtsxt.supabase.co";
 const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InplY3Nza2VuZWNla3N2a3h0c3h0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxOTQxODUsImV4cCI6MjExMjc3MDE4NX0.1BhhzotnfwH_B_MwWPHFIJTB3HO0W0aUc0q8IxRvmWM";
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-const ROLE_PINS = {
-  admin: "1111",
-  chef: "2222",
-  delivery: "3333"
-};
-
 const esc = (s) =>
   String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
@@ -30,28 +24,85 @@ function playAlertChime() {
   } catch (_) {}
 }
 
-function initPortal({ role, filterOrders, renderTicket, updateStats }) {
+async function initPortal({ role, filterOrders, renderTicket, updateStats }) {
   const gate = document.getElementById("pinGate");
-  const pinForm = document.getElementById("pinForm");
-  const pinInput = document.getElementById("pinInput");
-  const pinErr = document.getElementById("pinErr");
-  const storageKey = `choke_auth_${role}`;
+  const loginForm = document.getElementById("staffLoginForm");
+  const emailInput = document.getElementById("staffEmail");
+  const passwordInput = document.getElementById("staffPassword");
+  const loginErr = document.getElementById("staffLoginError");
+  const loginButton = document.getElementById("staffLoginButton");
+  const gridEl = document.getElementById("ordersGrid");
 
-  if (sessionStorage.getItem(storageKey) === "ok") {
+  const showError = (message) => {
+    if (loginErr) loginErr.textContent = message;
+  };
+
+  async function verifyStaff() {
+    const { data: { user }, error: userError } = await db.auth.getUser();
+    if (userError || !user) return false;
+
+    const { data: profile, error } = await db
+      .from("staff_profiles")
+      .select("full_name, role")
+      .eq("user_id", user.id)
+      .maybeSingle();
+
+    if (error || !profile || profile.role !== role) {
+      await db.auth.signOut();
+      showError("This account is not authorized for the " + role + " portal.");
+      return false;
+    }
+
     gate.hidden = true;
+    const header = document.querySelector(".topbar .brand");
+    if (header && !document.getElementById("staffSignedInAs")) {
+      const label = document.createElement("span");
+      label.id = "staffSignedInAs";
+      label.className = "ticket-sub";
+      label.textContent = profile.full_name || user.email;
+      header.appendChild(label);
+    }
+    if (!document.getElementById("staffLogoutButton")) {
+      const logout = document.createElement("button");
+      logout.id = "staffLogoutButton";
+      logout.type = "button";
+      logout.className = "btn btn-ghost";
+      logout.textContent = "Log out";
+      logout.addEventListener("click", async () => {
+        await db.auth.signOut();
+        window.location.reload();
+      });
+      document.querySelector(".topbar")?.appendChild(logout);
+    }
+    return true;
   }
 
-  pinForm.addEventListener("submit", (e) => {
-    e.preventDefault();
-    if (pinInput.value.trim() === ROLE_PINS[role]) {
-      sessionStorage.setItem(storageKey, "ok");
-      gate.hidden = true;
-      playAlertChime();
+  loginForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    showError("");
+    loginButton.disabled = true;
+    loginButton.textContent = "Signing in...";
+    const { error } = await db.auth.signInWithPassword({
+      email: emailInput.value.trim(),
+      password: passwordInput.value
+    });
+    if (error) {
+      showError(error.message);
+    } else if (!(await verifyStaff())) {
+      // verifyStaff displays the role/access error.
     } else {
-      pinErr.textContent = "Wrong PIN. Try again.";
-      pinInput.value = "";
+      playAlertChime();
+      await loadOrders();
     }
+    loginButton.disabled = false;
+    loginButton.textContent = "Sign in";
   });
+
+  const authenticated = await verifyStaff();
+  if (!authenticated) {
+    gate.hidden = false;
+    return;
+  }
 
   let allOrders = [];
   const gridEl = document.getElementById("ordersGrid");
@@ -127,5 +178,6 @@ function initPortal({ role, filterOrders, renderTicket, updateStats }) {
     })
     .subscribe();
 
+  loadOrders();
   loadOrders();
 }
