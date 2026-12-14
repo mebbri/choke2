@@ -78,20 +78,16 @@
     <!-- 3) Staff Login (Admin, Chef, Delivery) -->
     <form id="staffLoginForm" class="modal-form" hidden>
       <div class="field">
-        <label for="staffRole">Staff role</label>
+        <label for="staffRole">Select Staff Role</label>
         <select id="staffRole" required>
-          <option value="admin">Admin / Manager</option>
-          <option value="chef">Chef / Kitchen</option>
-          <option value="delivery">Delivery Rider</option>
+          <option value="admin.html" data-pin="1111">Admin / Manager (PIN: 1111)</option>
+          <option value="chef.html" data-pin="2222">Chef / Kitchen Display (PIN: 2222)</option>
+          <option value="delivery.html" data-pin="3333">Delivery Rider (PIN: 3333)</option>
         </select>
       </div>
       <div class="field">
-        <label for="staffEmailHome">Staff email</label>
-        <input id="staffEmailHome" type="email" autocomplete="username" required placeholder="name@chokeburger.com">
-      </div>
-      <div class="field">
-        <label for="staffPasswordHome">Password</label>
-        <input id="staffPasswordHome" type="password" autocomplete="current-password" required placeholder="Enter your password">
+        <label for="staffPin">Staff PIN</label>
+        <input id="staffPin" type="password" inputmode="numeric" maxlength="6" required placeholder="Enter PIN">
       </div>
       <button type="submit" class="btn full">Enter Staff Portal</button>
       <p class="modal-msg" id="staffMsg"></p>
