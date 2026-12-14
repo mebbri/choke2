@@ -8,16 +8,84 @@
   <link rel="stylesheet" href="staff.css">
 </head>
 <body>
-<div class="pin-gate" id="staffLoginGate">
-  <form class="pin-card" id="staffLoginForm">
-    <h2>Admin Staff Login</h2>
-    <p style="color:var(--muted);font-size:.9rem">Sign in with your individual staff account.</p>
-    <input id="staffEmail" type="email" autocomplete="username" placeholder="Staff email" required>
-    <input id="staffPassword" type="password" autocomplete="current-password" placeholder="Password" required>
-    <small id="staffLoginError" style="color:#fca5a5"></small>
-    <button class="btn" type="submit">Sign in to Admin</button>
+<div class="pin-gate" id="pinGate">
+  <form class="pin-card" id="pinForm">
+    <h2>Admin / Manager Login</h2>
+    <p style="color:var(--muted);font-size:.9rem">Enter staff PIN (Default: <strong>1111</strong>)</p>
+    <input id="pinInput" type="password" inputmode="numeric" maxlength="6" placeholder="••••" required autofocus>
+    <small id="pinErr" style="color:#fca5a5"></small>
+    <button class="btn" type="submit">Unlock Admin Portal</button>
   </form>
 </div>
+
+<header class="topbar">
+  <div class="brand">
+    <h1>Choke Burger &amp; Coffee</h1>
+    <span class="role-badge">Admin</span>
+    <span class="live-indicator"><span class="dot"></span> Live</span>
+  </div>
+  <nav class="nav-pills">
+    <a href="index.html">Customer Site</a>
+    <a href="admin.html" class="active">Admin</a>
+    <a href="chef.html">Chef Kitchen</a>
+    <a href="delivery.html">Delivery</a>
+  </nav>
+</header>
+
+<main class="wrap">
+  <section class="stats">
+    <div class="stat"><span>New / Unconfirmed</span><strong id="stNew">0</strong></div>
+    <div class="stat"><span>In Kitchen</span><strong id="stKitchen">0</strong></div>
+    <div class="stat"><span>Out for Delivery</span><strong id="stDelivery">0</strong></div>
+    <div class="stat"><span>Total Today</span><strong id="stTotal">0</strong></div>
+  </section>
+
+  <div class="toolbar">
+    <div class="filters">
+      <select id="branchFilter">
+        <option value="all">All 4 Branches</option>
+        <option>Kazanchis</option>
+        <option>Lebu Varnero</option>
+        <option>Tulu Dimtu</option>
+        <option>Ayat Kebirdemena</option>
+      </select>
+      <select id="statusFilter">
+        <option value="active">Active Orders</option>
+        <option value="new">New Only</option>
+        <option value="confirmed">Confirmed</option>
+        <option value="preparing">Preparing</option>
+        <option value="ready">Ready</option>
+        <option value="out_for_delivery">Out for Delivery</option>
+        <option value="all">All History</option>
+      </select>
+    </div>
+    <button class="btn btn-ghost" id="refreshBtn" type="button">↻ Refresh</button>
+  </div>
+
+  <div class="orders-grid" id="ordersGrid"></div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="staff.js"></script>
+<script>
+initPortal({
+  role: "admin",
+  filterOrders: (orders) => orders,
+  updateStats: (orders) => {
+    document.getElementById("stNew").textContent = orders.filter(o => o.status === "new").length;
+    document.getElementById("stKitchen").textContent = orders.filter(o => ["confirmed","preparing"].includes(o.status)).length;
+    document.getElementById("stDelivery").textContent = orders.filter(o => o.status === "out_for_delivery").length;
+    document.getElementById("stTotal").textContent = orders.length;
+  },
+  renderTicket: (o, esc) => {
+    const when = new Date(o.preferred_datetime).toLocaleString("en-ET", { dateStyle: "short", timeStyle: "short" });
+    return `
+      <article class="ticket ${o.status === "new" ? "is-new" : ""}">
+        <div class="ticket-head">
+          <div>
+            <div class="ticket-title">${esc(o.customer_name)} · <a href="tel:${esc(o.phone)}">${esc(o.phone)}</a></div>
+            <div class="ticket-sub">${esc(o.branch)} · <strong>${esc(o.service_type)}</strong> · ${when}</div>
+          </div>
           <span class="pill st-${esc(o.status)}">${esc(o.status.replaceAll("_"," "))}</span>
         </div>
         <div class="items-box">${esc(o.items_notes || "Table reservation / no items specified")}</div>
